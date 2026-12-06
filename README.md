@@ -14,7 +14,7 @@ No installation, no admin rights, no external modules: just Windows PowerShell 5
 | **Naming** | Give each instance a friendly **display name** and a **description**, shown as `Display Name (real-name)`. You can also **rename** the real WSL name while the instance is stopped. |
 | **OS detection** | Reads `/etc/os-release` and the kernel version. The result is cached, so stopped instances still show their OS. |
 | **Create** | **New (online)**: install from the official online catalog (`wsl --list --online`).<br>**Clone**: copy an existing instance; it keeps the same default user and resource profile.<br>**Import VHDX**: register an existing `.vhdx` in place, with an optional default user. |
-| **Lifecycle** | Start / Stop / Restart, **Shutdown WSL** (all instances), **Terminal** (opens Windows Terminal, or double-click a row) and **Files** (opens `\\wsl.localhost\<name>` in Explorer). |
+| **Lifecycle** | Start / Stop / Restart. Stopping the **last running instance** also shuts down WSL (`wsl --shutdown`) so the VM frees its memory. **Stop all** stops every running instance and shuts down WSL. **Shutdown WSL** runs `wsl --shutdown` directly, **Terminal** (opens Windows Terminal, or double-click a row) and **Files** (opens `\\wsl.localhost\<name>` in Explorer). |
 | **Resources** | Per-instance CPU / memory / swap profiles (see below), a default profile, and maximum virtual disk size (resize). |
 | **Storage** | Choose a default folder where new instances are created (`<folder>\<name>`). |
 | **Safety** | Delete asks you to type the instance name. `.wslconfig` is backed up to `.wslconfig.bak` before each change. Metadata is backed up on every save. |

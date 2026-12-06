@@ -19,6 +19,7 @@
                 <Border Style="{StaticResource ToolSep}"/>
                 <Button x:Name="btnStart" Style="{StaticResource ToolButton}" Content="▶ Start"/>
                 <Button x:Name="btnStop" Style="{StaticResource ToolButton}" Content="■ Stop"/>
+                <Button x:Name="btnStopAll" Style="{StaticResource ToolButton}" Content="⏹ Stop all" ToolTip="Stop all running instances and shut down WSL"/>
                 <Button x:Name="btnRestart" Style="{StaticResource ToolButton}" Content="⟳ Restart"/>
                 <Button x:Name="btnTerminal" Style="{StaticResource ToolButton}" Content="&gt;_ Terminal"/>
                 <Button x:Name="btnOpenFiles" Style="{StaticResource ToolButton}" Content="📁 Files" ToolTip="Open \\wsl.localhost\&lt;name&gt; in Explorer (starts the instance if stopped)"/>

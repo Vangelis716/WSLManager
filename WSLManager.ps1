@@ -454,6 +454,7 @@ function Update-ButtonState {
     $ui.btnStart.IsEnabled = -not $busy -and $inst -and -not $running
     $ui.btnStop.IsEnabled = -not $busy -and $running
     $ui.btnRestart.IsEnabled = -not $busy -and $running
+    $ui.btnStopAll.IsEnabled = -not $busy -and @($script:Instances | Where-Object { $_.State -eq 'Running' }).Count -gt 0
     $ui.btnTerminal.IsEnabled = [bool]$inst
     $ui.btnOpenFiles.IsEnabled = [bool]$inst
     $ui.btnDelete.IsEnabled = -not $busy -and $inst
@@ -510,8 +511,29 @@ function Start-SelectedInstance([switch]$Restart) {
 function Stop-SelectedInstance {
     $inst = Get-SelectedInstance
     if (-not $inst) { return }
+    # Terminate the instance; if nothing else is running afterwards, shut down the whole WSL VM.
     Start-BgTask -Description "Stopping $($inst.Name)" -Arguments $inst.Name `
-        -Script { param($n) Stop-WslInstance -Name $n } -OnSuccess { Update-InstanceList }
+        -Script { param($n)
+            Stop-WslInstance -Name $n
+            $stillRunning = @((Get-WslState).GetEnumerator() | Where-Object { $_.Value -eq 'Running' })
+            if (-not $stillRunning) { Stop-WslAll; 'shutdown' }
+        } `
+        -OnSuccess { param($result)
+            Update-InstanceList
+            if ("$result" -match 'shutdown') { Set-Status 'Last instance stopped, WSL shut down (wsl --shutdown).' }
+        }
+}
+
+function Stop-AllInstances {
+    $running = @($script:Instances | Where-Object { $_.State -eq 'Running' } | ForEach-Object Name)
+    if (-not $running) { return }
+    if (-not (Confirm-Action "Stop all running instances and shut down WSL?`n`n$($running -join ', ')")) { return }
+    Start-BgTask -Description 'Stopping all instances' -Arguments (, $running) `
+        -Script { param($names)
+            foreach ($n in $names) { Stop-WslInstance -Name $n }
+            Stop-WslAll
+        } `
+        -OnSuccess { Update-InstanceList; Set-Status 'All instances stopped, WSL shut down.' }
 }
 
 function Remove-SelectedInstance {
@@ -741,6 +763,7 @@ $ui.btnClone.Add_Click({ Invoke-UiAction { New-CloneInstance } })
 $ui.btnImport.Add_Click({ Invoke-UiAction { Import-VhdxInstance } })
 $ui.btnStart.Add_Click({ Invoke-UiAction { Start-SelectedInstance } })
 $ui.btnStop.Add_Click({ Invoke-UiAction { Stop-SelectedInstance } })
+$ui.btnStopAll.Add_Click({ Invoke-UiAction { Stop-AllInstances } })
 $ui.btnRestart.Add_Click({ Invoke-UiAction { Start-SelectedInstance -Restart } })
 $ui.btnTerminal.Add_Click({ Invoke-UiAction { Open-WslTerminal -Name (Get-SelectedInstance).Name } })
 $ui.btnDelete.Add_Click({ Invoke-UiAction { Remove-SelectedInstance } })
