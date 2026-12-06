@@ -1,0 +1,14 @@
+# Local planning notes
+PLAN.md
+
+# Editor / tooling
+.vscode/
+.claude/settings.local.json
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Logs and temp files
+*.log
+*.tmp
